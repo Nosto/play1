@@ -606,8 +606,8 @@ public class Play {
     public static synchronized void stop() {
         if (started) {
             stopApplication();
-            LogManager.shutdown();
         }
+        LogManager.shutdown();
     }
 
     /**
