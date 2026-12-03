@@ -481,7 +481,7 @@ public class Play {
         try {
             Logger.info(started ? "Play restarting" : "Play starting");
             if (started) {
-                stop();
+                stopApplication();
             }
 
             if (standalonePlayServer) {
@@ -605,17 +605,24 @@ public class Play {
      */
     public static synchronized void stop() {
         if (started) {
-            long start = System.currentTimeMillis();
-            Logger.trace("Stopping the play application");
-            pluginCollection.onApplicationStop();
-            started = false;
-            Cache.stop();
-            Router.lastLoading = 0L;
-            Invoker.resetClassloaders();
-            long duration = (System.currentTimeMillis() - start) / 1000;
-            Logger.info("Play stopped (%s s)", duration);
-            LogManager.shutdown();
+            stopApplication();
         }
+        LogManager.shutdown();
+    }
+
+    /**
+     * Stops the application but keeps logging running, so that it can be started again in this JVM
+     */
+    private static void stopApplication() {
+        long start = System.currentTimeMillis();
+        Logger.trace("Stopping the play application");
+        pluginCollection.onApplicationStop();
+        started = false;
+        Cache.stop();
+        Router.lastLoading = 0L;
+        Invoker.resetClassloaders();
+        long duration = (System.currentTimeMillis() - start) / 1000;
+        Logger.info("Play stopped (%s s)", duration);
     }
 
     /**
